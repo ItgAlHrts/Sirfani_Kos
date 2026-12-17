@@ -20,6 +20,7 @@ export default function OwnerAnnouncementsPage() {
   return (
     <>
       <DashHeading
+        kicker="PANEL PENGELOLA"
         title="Pengumuman"
         copy="Sampaikan informasi penting kepada seluruh penghuni."
         state={state}

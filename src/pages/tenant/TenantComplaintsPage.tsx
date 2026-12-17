@@ -19,6 +19,7 @@ export default function TenantComplaintsPage() {
   return (
     <>
       <DashHeading
+        kicker="PORTAL PENGHUNI"
         title="Keluhan & Bantuan"
         copy="Laporkan kendala agar dapat segera kami tangani."
         state={state}

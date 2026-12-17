@@ -41,8 +41,9 @@ export default function OwnerRoomsPage() {
   return (
     <>
       <DashHeading
+        kicker="PANEL PENGELOLA"
         title="Kelola Kamar"
-        copy={`${activeCount} dari 20 slot aktif. Arsipkan kamar sebelum menambah pengganti jika kapasitas penuh.`}
+        copy={`${activeCount} kamar aktif saat ini. Arsipkan kamar jika tidak disewakan sementara.`}
         state={state}
         setState={setState}
         action={
@@ -122,11 +123,7 @@ export default function OwnerRoomsPage() {
                               </button>
                             </>
                           ) : (
-                            <button
-                              disabled={activeCount >= 20}
-                              className="disabled:!text-slate-500"
-                              onClick={() => updateRoom(r.id, { archived: false })}
-                            >
+                            <button onClick={() => updateRoom(r.id, { archived: false })}>
                               Aktifkan kembali
                             </button>
                           )}
@@ -149,16 +146,20 @@ export default function OwnerRoomsPage() {
           close={() => setEdit(null)}
           confirm={(form) => {
             const id = draft?.id ?? Number(field(form, "id"));
-            if (!draft && activeCount >= 20) {
-              return setError("Kapasitas 20 kamar penuh. Arsipkan satu kamar untuk melanjutkan.");
+            if (!draft && (!Number.isInteger(id) || id <= 0)) {
+              return setError("Nomor kamar harus berupa angka positif.");
             }
             if (!draft && data.rooms.some((r) => r.id === id)) {
               return setError("Nomor kamar sudah digunakan.");
             }
+            const priceValue = Number(field(form, "price"));
+            if (priceValue <= 0) {
+              return setError("Harga sewa harus lebih dari Rp0.");
+            }
             const room: Room = {
               id,
               floor: Number(field(form, "floor")),
-              price: Number(field(form, "price")),
+              price: priceValue,
               status: field(form, "status") as RoomStatus,
               facilities: field(form, "facilities")
                 .split(",")

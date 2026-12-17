@@ -1,7 +1,9 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Icon from "@/components/common/Icon";
+import { useAuth } from "@/context/AuthContext";
 import { useDemo } from "@/context/DemoContext";
+import { useToast } from "@/context/ToastContext";
 import { dateLabel } from "@/utils/format";
 
 export type DashboardMenuItem = {
@@ -24,6 +26,8 @@ export default function DashboardShell({ role, menus, children }: DashboardShell
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { data } = useDemo();
+  const { user, signOut } = useAuth();
+  const { notify } = useToast();
 
   const closeMenu = () => {
     setMobileOpen(false);
@@ -36,9 +40,22 @@ export default function DashboardShell({ role, menus, children }: DashboardShell
 
   const title = role === "owner" ? "Dasbor Pemilik" : "Dasbor Penghuni";
   const basePath = role === "owner" ? "/owner" : "/tenant";
+  const displayName = user?.fullName || (role === "owner" ? "Ahmad Sirfani" : data.tenant.name);
+  const initials = displayName
+    .split(" ")
+    .map((n) => n[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
 
   const isMenuActive = (itemPath: string) =>
     itemPath === basePath ? pathname === basePath : pathname.startsWith(itemPath);
+
+  const handleLogout = async () => {
+    await signOut();
+    notify("Sesi diakhiri");
+    navigate(role === "owner" ? "/owner/login" : "/", { replace: true });
+  };
 
   return (
     <div
@@ -94,19 +111,9 @@ export default function DashboardShell({ role, menus, children }: DashboardShell
           })}
         </nav>
         <div className="sidebar-user">
-          <span>
-            {role === "owner"
-              ? "AS"
-              : data.tenant.name
-                  .split(" ")
-                  .map((n) => n[0])
-                  .slice(0, 2)
-                  .join("")}
-          </span>
+          <span>{initials}</span>
           <div>
-            <strong className="!text-sm">
-              {role === "owner" ? "Ahmad Sirfani" : data.tenant.name}
-            </strong>
+            <strong className="!text-sm">{displayName}</strong>
             <small className="!text-sm">
               {role === "owner" ? "Pemilik kos" : "Kamar 101"}
             </small>
@@ -129,10 +136,10 @@ export default function DashboardShell({ role, menus, children }: DashboardShell
             <span className="!text-sm">{dateLabel()}</span>
           </div>
           <div className="topbar-actions">
-            <button className="!min-h-11 !text-sm" onClick={() => navigate("/login")}>
-              Ganti dasbor
-            </button>
             <button className="!min-h-11 !text-sm" onClick={() => navigate("/")}>
+              Lihat situs
+            </button>
+            <button className="!min-h-11 !text-sm" onClick={handleLogout}>
               Keluar
             </button>
           </div>

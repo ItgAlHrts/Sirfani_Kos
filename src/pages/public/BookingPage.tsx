@@ -18,6 +18,7 @@ export default function BookingPage() {
   const navigate = useNavigate();
 
   const room = data.rooms.find((r) => r.id === Number(roomId)) ?? data.rooms[0];
+  const todayIso = new Date().toISOString().split("T")[0];
 
   const [draft, setDraft] = useState<Booking | null>(null);
   const [success, setSuccess] = useState("");
@@ -57,16 +58,21 @@ export default function BookingPage() {
           <StatusBadge status="Menunggu persetujuan" />
           <h1>Booking berhasil diajukan</h1>
           <p>
-            Pengajuan tersedia di dasbor pemilik dalam sesi demo ini. Tidak ada pesan yang
-            dikirim.
+            Pengajuan kamu sudah tercatat dan sedang menunggu peninjauan pengelola kos. Simpan
+            nomor pengajuan berikut sebagai referensi.
           </p>
           <div className="booking-code">
             <span>Nomor pengajuan</span>
             <strong>{success}</strong>
           </div>
-          <Button variant="primary" onClick={() => navigate("/")}>
-            Kembali ke beranda
-          </Button>
+          <div className="modal-actions">
+            <Button variant="secondary" onClick={() => navigate("/rooms")}>
+              Lihat kamar lain
+            </Button>
+            <Button variant="primary" onClick={() => navigate("/")}>
+              Kembali ke beranda
+            </Button>
+          </div>
         </div>
       </main>
     );
@@ -93,7 +99,7 @@ export default function BookingPage() {
               <h3>Rencana sewa</h3>
               <label>
                 Tanggal mulai sewa
-                <input name="start" required type="date" />
+                <input name="start" required type="date" min={todayIso} />
               </label>
               <label>
                 Durasi sewa
@@ -127,6 +133,7 @@ export default function BookingPage() {
                 <textarea
                   name="note"
                   rows={4}
+                  maxLength={500}
                   placeholder="Ada hal yang ingin disampaikan kepada pengelola?"
                 />
               </label>
@@ -171,7 +178,7 @@ export default function BookingPage() {
       {draft && (
         <SimpleModal
           title="Kirim pengajuan booking?"
-          copy="Pengajuan akan muncul di dasbor pemilik selama sesi demo ini."
+          copy="Pastikan tanggal mulai sewa dan data kontakmu sudah benar sebelum dikirim ke pengelola."
           close={() => setDraft(null)}
           confirm={() => {
             if (!isAvailable()) {

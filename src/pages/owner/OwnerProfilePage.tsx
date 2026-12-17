@@ -21,6 +21,7 @@ export default function OwnerProfilePage() {
   return (
     <>
       <DashHeading
+        kicker="PANEL PENGELOLA"
         title="Profil Kos"
         copy="Perbarui informasi yang tampil di halaman publik."
         state={state}
@@ -40,7 +41,7 @@ export default function OwnerProfilePage() {
               photo,
               facilities: form.getAll("facilities").map(String),
             }));
-            notify("Profil kos diperbarui untuk sesi ini");
+            notify("Profil kos berhasil disimpan");
           }}
         >
           <section className="dash-panel profile-form">

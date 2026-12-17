@@ -15,6 +15,7 @@ export default function TenantRoomPage() {
   return (
     <>
       <DashHeading
+        kicker="PORTAL PENGHUNI"
         title="Kamar Saya"
         copy="Informasi kamar dan masa sewa aktifmu."
         state={state}

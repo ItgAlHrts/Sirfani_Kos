@@ -23,3 +23,11 @@ export const billDate = (offset: number, day: number) => {
 /** Reads and trims a string field from FormData. */
 export const field = (form: FormData, name: string) =>
   String(form.get(name) ?? "").trim();
+
+/** Normalizes an Indonesian phone number into a wa.me link target. */
+export const toWhatsAppUrl = (phone: string, text?: string) => {
+  const digits = phone.replace(/\D/g, "");
+  const normalized = digits.startsWith("0") ? `62${digits.slice(1)}` : digits;
+  const query = text ? `?text=${encodeURIComponent(text)}` : "";
+  return `https://wa.me/${normalized}${query}`;
+};

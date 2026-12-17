@@ -1,8 +1,8 @@
 import { useNavigate } from "react-router-dom";
-import Button from "@/components/common/Button";
 import { useDemo } from "@/context/DemoContext";
+import { toWhatsAppUrl } from "@/utils/format";
 
-/** Public site footer with navigation links and property contact details. */
+/** Public site footer with navigation links, address, and direct WhatsApp contact. */
 export default function Footer() {
   const {
     data: { profile },
@@ -13,6 +13,11 @@ export default function Footer() {
     navigate(path);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  const whatsappUrl = toWhatsAppUrl(
+    profile.phone,
+    `Halo pengelola ${profile.name}, saya ingin bertanya mengenai ketersediaan kamar.`,
+  );
 
   return (
     <footer className="footer">
@@ -39,13 +44,13 @@ export default function Footer() {
         </div>
         <div className="footer-cta">
           <h4>Masih ada pertanyaan?</h4>
-          <p>Kami siap membantu setiap hari.</p>
-          <Button variant="cta" onClick={() => goTo("/login")}>
-            Hubungi pengelola
-          </Button>
+          <p>Kami siap membantu setiap hari pukul 08.00–20.00 WIB.</p>
+          <a className="btn btn-cta" href={whatsappUrl} target="_blank" rel="noreferrer">
+            Chat via WhatsApp
+          </a>
         </div>
       </div>
-      <div className="container copyright">© 2025 Sirfani Kos. Semua hak dilindungi.</div>
+      <div className="container copyright">© 2025 {profile.name}. Semua hak dilindungi.</div>
     </footer>
   );
 }

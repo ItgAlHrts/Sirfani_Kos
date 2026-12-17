@@ -7,7 +7,7 @@ import StatCard from "@/components/dashboard/StatCard";
 import { useDemo } from "@/context/DemoContext";
 import type { RoomStatus } from "@/types";
 
-/** Owner dashboard summary view with room status board and recent alerts. */
+/** Owner dashboard summary view with interactive room board and actionable alerts. */
 export default function OwnerOverviewPage() {
   const { data } = useDemo();
   const { state, setState } = useDashboardState();
@@ -33,6 +33,7 @@ export default function OwnerOverviewPage() {
   return (
     <>
       <DashHeading
+        kicker="PANEL PENGELOLA"
         title="Ringkasan Kos"
         copy="Pantau ketersediaan, booking, tagihan, dan keluhan dalam satu tempat."
         state={state}
@@ -48,7 +49,7 @@ export default function OwnerOverviewPage() {
           <div className="panel-title">
             <div>
               <h2>Papan Status Kamar</h2>
-              <p>{activeRooms.length} dari 20 kamar aktif</p>
+              <p>{activeRooms.length} kamar aktif tersedia dalam daftar kelola</p>
             </div>
             <button className="min-h-11 !text-sm" onClick={() => navigate("/owner/rooms")}>
               Kelola kamar <Icon name="chevron" size={15} />
@@ -75,6 +76,9 @@ export default function OwnerOverviewPage() {
                 <h2>Booking terbaru</h2>
                 <p>Pengajuan yang perlu ditinjau</p>
               </div>
+              <button className="min-h-11 !text-sm" onClick={() => navigate("/owner/bookings")}>
+                Lihat semua <Icon name="chevron" size={15} />
+              </button>
             </div>
             {pending.length ? (
               pending.slice(0, 2).map((b) => (
@@ -103,16 +107,26 @@ export default function OwnerOverviewPage() {
             <div className="panel-title">
               <div>
                 <h2>Perlu perhatian</h2>
-                <p>Tindak lanjut hari ini</p>
+                <p>Klik untuk langsung menindaklanjuti</p>
               </div>
             </div>
             <div className="attention">
-              <span className="red">
+              <button
+                type="button"
+                className="attention-btn red"
+                onClick={() => navigate("/owner/bills")}
+              >
                 <b className="!text-sm">{overdue} tagihan terlambat</b>
-              </span>
-              <span className="purple">
+                <small>Buka menu tagihan →</small>
+              </button>
+              <button
+                type="button"
+                className="attention-btn purple"
+                onClick={() => navigate("/owner/complaints")}
+              >
                 <b className="!text-sm">{activeComplaints} keluhan aktif</b>
-              </span>
+                <small>Buka menu keluhan →</small>
+              </button>
             </div>
           </section>
         </div>

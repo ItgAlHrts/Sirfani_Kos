@@ -7,8 +7,9 @@ import DataStateView, { useDashboardState } from "@/components/dashboard/DataSta
 import FilterTabs from "@/components/dashboard/FilterTabs";
 import { useDemo } from "@/context/DemoContext";
 import { useToast } from "@/context/ToastContext";
+import { dateLabel } from "@/utils/format";
 
-/** Owner booking review and approval/rejection master-detail page. */
+/** Owner booking review, approval/rejection, and check-in activation page. */
 export default function OwnerBookingsPage() {
   const { data, update } = useDemo();
   const { state, setState } = useDashboardState();
@@ -16,19 +17,23 @@ export default function OwnerBookingsPage() {
 
   const [filter, setFilter] = useState("Semua");
   const [selectedId, setSelectedId] = useState("");
-  const [decision, setDecision] = useState<"Setujui" | "Tolak" | null>(null);
+  const [decision, setDecision] = useState<"Setujui" | "Tolak" | "Check-in" | null>(null);
 
   const shown = data.bookings.filter((b) => filter === "Semua" || b.status === filter);
   const selectedBooking = shown.find((b) => b.id === selectedId) ?? shown[0];
-  const canApprove = data.rooms.some(
-    (r) => r.id === selectedBooking?.room && !r.archived && r.status === "Tersedia",
-  );
+  const targetRoom = data.rooms.find((r) => r.id === selectedBooking?.room);
+  const canApprove = Boolean(targetRoom && !targetRoom.archived && targetRoom.status === "Tersedia");
+  const canCheckIn =
+    selectedBooking?.status === "Disetujui" &&
+    !selectedBooking.checkedIn &&
+    !data.stays.some((s) => s.room === selectedBooking.room && s.status === "Aktif");
 
   return (
     <>
       <DashHeading
+        kicker="PANEL PENGELOLA"
         title="Booking"
-        copy="Tinjau dan kelola seluruh pengajuan sewa kamar."
+        copy="Tinjau pengajuan sewa kamar dan aktifkan check-in penghuni baru."
         state={state}
         setState={setState}
       />
@@ -108,14 +113,31 @@ export default function OwnerBookingsPage() {
                   ))}
               </dl>
               {selectedBooking.status === "Menunggu" && (
-                <div className="decision-actions">
-                  <Button variant="danger" onClick={() => setDecision("Tolak")}>
-                    Tolak
-                  </Button>
-                  <Button disabled={!canApprove} onClick={() => setDecision("Setujui")}>
-                    Setujui
-                  </Button>
-                </div>
+                <>
+                  <div className="decision-actions">
+                    <Button variant="danger" onClick={() => setDecision("Tolak")}>
+                      Tolak
+                    </Button>
+                    <Button disabled={!canApprove} onClick={() => setDecision("Setujui")}>
+                      Setujui
+                    </Button>
+                  </div>
+                  {!canApprove && (
+                    <p className="decision-hint">
+                      Kamar {selectedBooking.room} sedang berstatus{" "}
+                      <b>{targetRoom?.status ?? "tidak aktif"}</b>, sehingga pengajuan tidak dapat
+                      disetujui.
+                    </p>
+                  )}
+                </>
+              )}
+              {canCheckIn && (
+                <Button variant="cta" className="full" onClick={() => setDecision("Check-in")}>
+                  Check-in &amp; aktifkan sewa
+                </Button>
+              )}
+              {selectedBooking.checkedIn && (
+                <p className="decision-hint">Penghuni sudah check-in dan terdaftar di menu Penyewa.</p>
               )}
             </aside>
           )}
@@ -123,14 +145,50 @@ export default function OwnerBookingsPage() {
       </DataStateView>
       {decision && selectedBooking && (
         <SimpleModal
-          title={`${decision} booking ini?`}
+          title={
+            decision === "Check-in"
+              ? `Aktifkan check-in ${selectedBooking.name}?`
+              : `${decision} booking ini?`
+          }
           copy={
             decision === "Setujui"
               ? "Status booking menjadi Disetujui dan kamar menjadi Dipesan."
-              : "Status booking menjadi Ditolak. Status kamar tidak berubah."
+              : decision === "Tolak"
+                ? "Status booking menjadi Ditolak. Status kamar tidak berubah."
+                : `Kamar ${selectedBooking.room} menjadi Terisi dan data masa sewa aktif akan dibuat.`
           }
           close={() => setDecision(null)}
           confirm={() => {
+            if (decision === "Check-in") {
+              const months = Number(selectedBooking.duration || 6);
+              const endDate = new Date();
+              endDate.setMonth(endDate.getMonth() + months);
+              update("bookings", (rows) =>
+                rows.map((b) =>
+                  b.id === selectedBooking.id ? { ...b, checkedIn: true } : b,
+                ),
+              );
+              update("rooms", (rows) =>
+                rows.map((r) =>
+                  r.id === selectedBooking.room ? { ...r, status: "Terisi" } : r,
+                ),
+              );
+              update("stays", (rows) => [
+                {
+                  id: `STAY-${crypto.randomUUID().slice(0, 6).toUpperCase()}`,
+                  tenantName: selectedBooking.name,
+                  room: selectedBooking.room,
+                  start: selectedBooking.start,
+                  end: dateLabel(endDate),
+                  status: "Aktif",
+                },
+                ...rows,
+              ]);
+              notify("Check-in berhasil, masa sewa aktif");
+              setDecision(null);
+              return;
+            }
+
             update("bookings", (rows) =>
               rows.map((b) =>
                 b.id === selectedBooking.id
@@ -148,7 +206,9 @@ export default function OwnerBookingsPage() {
             notify("Keputusan booking disimpan");
             setDecision(null);
           }}
-          confirmLabel={`Ya, ${decision.toLowerCase()}`}
+          confirmLabel={
+            decision === "Check-in" ? "Ya, aktifkan sewa" : `Ya, ${decision.toLowerCase()}`
+          }
         />
       )}
     </>

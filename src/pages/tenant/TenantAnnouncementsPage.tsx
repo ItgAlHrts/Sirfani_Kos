@@ -11,6 +11,7 @@ export default function TenantAnnouncementsPage() {
   return (
     <>
       <DashHeading
+        kicker="PORTAL PENGHUNI"
         title="Pengumuman"
         copy="Informasi terbaru dari pengelola kos."
         state={state}

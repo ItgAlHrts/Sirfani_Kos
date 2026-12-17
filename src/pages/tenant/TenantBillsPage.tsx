@@ -11,6 +11,7 @@ export default function TenantBillsPage() {
   return (
     <>
       <DashHeading
+        kicker="PORTAL PENGHUNI"
         title="Tagihan Saya"
         copy="Lihat status dan riwayat pembayaran sewa."
         state={state}

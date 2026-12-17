@@ -17,6 +17,7 @@ export default function TenantProfilePage() {
   return (
     <>
       <DashHeading
+        kicker="PORTAL PENGHUNI"
         title="Profil Saya"
         copy="Kelola informasi pribadi dan akunmu."
         state={state}
@@ -34,7 +35,7 @@ export default function TenantProfilePage() {
               email: field(form, "email"),
               emergency: field(form, "emergency"),
             }));
-            notify("Profil diperbarui untuk sesi ini");
+            notify("Profil berhasil disimpan");
           }}
         >
           <div className="profile-avatar">

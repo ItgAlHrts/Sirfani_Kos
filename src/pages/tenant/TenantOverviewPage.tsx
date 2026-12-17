@@ -21,6 +21,7 @@ export default function TenantOverviewPage() {
   return (
     <>
       <DashHeading
+        kicker="PORTAL PENGHUNI"
         title={`Halo, ${data.tenant.name.split(" ")[0]}`}
         copy={`Semoga harimu menyenangkan di ${data.profile.name}.`}
         state={state}

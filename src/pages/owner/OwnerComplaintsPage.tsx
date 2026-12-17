@@ -18,6 +18,7 @@ export default function OwnerComplaintsPage() {
   return (
     <>
       <DashHeading
+        kicker="PANEL PENGELOLA"
         title="Keluhan"
         copy="Tanggapi laporan penghuni dengan cepat dan transparan."
         state={state}

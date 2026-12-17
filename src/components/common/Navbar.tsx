@@ -2,12 +2,16 @@ import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import Button from "@/components/common/Button";
 import Icon from "@/components/common/Icon";
+import { useAuth } from "@/context/AuthContext";
+import { useToast } from "@/context/ToastContext";
 
-/** Sticky public navigation bar with responsive mobile menu. */
+/** Sticky public navigation bar with responsive mobile menu and auth-aware actions. */
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { user, signOut } = useAuth();
+  const { notify } = useToast();
 
   const goTo = (path: string) => {
     navigate(path);
@@ -23,6 +27,13 @@ export default function Navbar() {
       return;
     }
     document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleLogout = async () => {
+    await signOut();
+    setOpen(false);
+    notify("Kamu telah keluar dari akun");
+    navigate("/");
   };
 
   const isRoomsActive = pathname.startsWith("/rooms") || pathname.startsWith("/booking");
@@ -52,9 +63,23 @@ export default function Navbar() {
           </button>
           <button onClick={() => scrollToSection("fasilitas")}>Fasilitas</button>
           <button onClick={() => scrollToSection("lokasi")}>Lokasi</button>
-          <Button variant="cta" onClick={() => goTo("/login")}>
-            <Icon name="user" size={17} /> Masuk
-          </Button>
+          {user ? (
+            <>
+              <Button
+                variant="cta"
+                onClick={() => goTo(user.role === "owner" ? "/owner" : "/tenant")}
+              >
+                <Icon name="user" size={17} /> Dasbor Saya
+              </Button>
+              <Button variant="secondary" onClick={handleLogout}>
+                Keluar
+              </Button>
+            </>
+          ) : (
+            <Button variant="cta" onClick={() => goTo("/login")}>
+              <Icon name="user" size={17} /> Masuk
+            </Button>
+          )}
         </div>
       </nav>
     </header>

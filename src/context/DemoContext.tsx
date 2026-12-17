@@ -8,6 +8,7 @@ import type {
   PropertyProfile,
   Room,
   RoomStatus,
+  Stay,
   TenantProfileData,
   UpdateData,
 } from "@/types";
@@ -60,6 +61,15 @@ export const demoTenants = [
   { name: "Rizky Ananda", room: 116 },
 ];
 
+const initialStays: Stay[] = demoTenants.map((item, idx) => ({
+  id: `STAY-10${idx + 1}`,
+  tenantName: item.name,
+  room: item.room,
+  start: demoLease.start,
+  end: demoLease.end,
+  status: "Aktif",
+}));
+
 const bookings: Booking[] = [
   {
     id: "BK-0182",
@@ -68,6 +78,9 @@ const bookings: Booking[] = [
     date: dateLabel(billDate(0, -2)),
     start: dateLabel(billDate(0, 6)),
     status: "Menunggu",
+    duration: "6",
+    phone: "0812 7788 9900",
+    email: "rafi@email.com",
   },
   {
     id: "BK-0181",
@@ -76,6 +89,9 @@ const bookings: Booking[] = [
     date: dateLabel(billDate(0, -3)),
     start: dateLabel(billDate(0, 4)),
     status: "Disetujui",
+    duration: "12",
+    phone: "0813 4455 6677",
+    email: "dinda@email.com",
   },
   {
     id: "BK-0179",
@@ -84,6 +100,7 @@ const bookings: Booking[] = [
     date: dateLabel(billDate(0, -5)),
     start: dateLabel(billDate(0, 7)),
     status: "Ditolak",
+    duration: "3",
   },
 ];
 
@@ -106,7 +123,7 @@ const bills: Bill[] = [
     amount: rooms[0].price,
     due: dateLabel(billDate(-1, 7)),
     status: "Lunas",
-    payment: "",
+    payment: "Transfer bank · 5 hari lalu",
   },
   {
     id: "INV-106",
@@ -215,6 +232,7 @@ const initialData: DemoData = {
           : r.status) as RoomStatus,
   })),
   bookings,
+  stays: initialStays,
   bills,
   announcements,
   complaints: initialComplaints,
@@ -239,5 +257,9 @@ export function DemoProvider({ children }: { children: ReactNode }) {
 
 export const useDemo = () => useContext(DemoContext);
 
-export const tenantName = (data: DemoData, room: number) =>
-  room === 101 ? data.tenant.name : demoTenants.find((t) => t.room === room)?.name ?? "Penghuni";
+export const tenantName = (data: DemoData, room: number) => {
+  if (room === 101) return data.tenant.name;
+  const activeStay = data.stays.find((s) => s.room === room && s.status === "Aktif");
+  if (activeStay) return activeStay.tenantName;
+  return data.bills.find((b) => b.room === room)?.tenant ?? "Penghuni";
+};

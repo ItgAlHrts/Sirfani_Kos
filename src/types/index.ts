@@ -40,6 +40,16 @@ export type Booking = {
   email?: string;
   note?: string;
   duration?: string;
+  checkedIn?: boolean;
+};
+
+export type Stay = {
+  id: string;
+  tenantName: string;
+  room: number;
+  start: string;
+  end: string;
+  status: "Aktif" | "Selesai";
 };
 
 export type Bill = {
@@ -91,6 +101,7 @@ export type TenantProfileData = {
 export type DemoData = {
   rooms: Room[];
   bookings: Booking[];
+  stays: Stay[];
   bills: Bill[];
   announcements: Announcement[];
   complaints: Complaint[];

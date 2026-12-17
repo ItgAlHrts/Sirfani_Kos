@@ -1,19 +1,39 @@
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Button from "@/components/common/Button";
 import Icon from "@/components/common/Icon";
 import StatusBadge from "@/components/common/StatusBadge";
 import RoomVisual from "@/components/room/RoomVisual";
 import { useDemo } from "@/context/DemoContext";
+import { useToast } from "@/context/ToastContext";
 import { money } from "@/utils/format";
 
-/** Public room detail view showing gallery, price, facilities, and booking trigger. */
+/** Public room detail view with interactive gallery, cost breakdown, and booking trigger. */
 export default function RoomDetailPage() {
   const { roomId } = useParams();
   const { data } = useDemo();
+  const { notify } = useToast();
   const navigate = useNavigate();
 
   const room =
     data.rooms.find((r) => r.id === Number(roomId) && !r.archived) ?? data.rooms[0];
+
+  const [activeSlide, setActiveSlide] = useState(0);
+  const slides = [
+    room.variant,
+    (room.variant + 1) % 4,
+    (room.variant + 2) % 4,
+    (room.variant + 3) % 4,
+  ];
+
+  const shareRoom = async () => {
+    try {
+      await navigator.clipboard?.writeText(window.location.href);
+      notify(`Link Kamar ${room.id} disalin`);
+    } catch {
+      notify("Salin URL dari address bar browser");
+    }
+  };
 
   return (
     <main className="page detail-page">
@@ -23,11 +43,23 @@ export default function RoomDetailPage() {
         </button>
         <div className="detail-grid">
           <div className="detail-gallery">
-            <RoomVisual variant={room.variant} large />
-            <div className="thumbs">
-              <RoomVisual variant={(room.variant + 1) % 4} />
-              <RoomVisual variant={(room.variant + 2) % 4} />
-              <RoomVisual variant={(room.variant + 3) % 4} />
+            <RoomVisual variant={slides[activeSlide]} large />
+            <div className="thumbs" role="group" aria-label="Galeri tampilan kamar">
+              {slides.slice(1).map((variant, idx) => {
+                const targetIndex = idx + 1;
+                return (
+                  <button
+                    key={targetIndex}
+                    type="button"
+                    aria-label={`Lihat sudut kamar ${targetIndex + 1}`}
+                    aria-pressed={activeSlide === targetIndex}
+                    className={`thumb-btn ${activeSlide === targetIndex ? "active" : ""}`}
+                    onClick={() => setActiveSlide(activeSlide === targetIndex ? 0 : targetIndex)}
+                  >
+                    <RoomVisual variant={variant} />
+                  </button>
+                );
+              })}
             </div>
           </div>
           <aside className="detail-card">
@@ -72,6 +104,15 @@ export default function RoomDetailPage() {
             >
               {room.status === "Tersedia" ? "Ajukan Booking" : "Kamar Tidak Tersedia"}
               <Icon name="chevron" />
+            </Button>
+            {room.status !== "Tersedia" && (
+              <p className="decision-hint">
+                Kamar ini sedang berstatus <b>{room.status}</b>. Silakan pilih kamar lain yang
+                masih tersedia.
+              </p>
+            )}
+            <Button variant="secondary" onClick={shareRoom} className="full detail-share">
+              Salin link kamar
             </Button>
             <p className="detail-hint">
               <Icon name="shield" size={16} /> Tidak ada biaya sebelum booking disetujui.
