@@ -1,0 +1,10 @@
+{
+  "description": "Temukan dan bandingkan 20 kamar kos, cek harga serta fasilitas, lalu ajukan booking online dengan mudah.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
