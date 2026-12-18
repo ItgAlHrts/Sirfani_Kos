@@ -132,14 +132,15 @@ export default function DashboardShell({ role, menus, children }: DashboardShell
           >
             <Icon name="menu" />
           </button>
-          <div>
-            <span className="!text-sm">{dateLabel()}</span>
+          <div className="topbar-date">
+            <span className="topbar-role-dot" />
+            <span>{dateLabel()}</span>
           </div>
           <div className="topbar-actions">
-            <button className="!min-h-11 !text-sm" onClick={() => navigate("/")}>
-              Lihat situs
+            <button type="button" className="topbar-site-btn" onClick={() => navigate("/")}>
+              Lihat situs <Icon name="chevron" size={14} />
             </button>
-            <button className="!min-h-11 !text-sm" onClick={handleLogout}>
+            <button type="button" className="topbar-logout-btn" onClick={handleLogout}>
               Keluar
             </button>
           </div>

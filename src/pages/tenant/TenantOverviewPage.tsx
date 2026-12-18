@@ -8,10 +8,10 @@ import RoomVisual from "@/components/room/RoomVisual";
 import { useDemo } from "@/context/DemoContext";
 import { money } from "@/utils/format";
 
-/** Tenant overview dashboard showing assigned room, active bill, and latest announcement. */
+/** Tenant overview dashboard showing assigned room, quick shortcuts, active bill, and latest news. */
 export default function TenantOverviewPage() {
   const { data } = useDemo();
-  const { state, setState } = useDashboardState();
+  const { state } = useDashboardState();
   const navigate = useNavigate();
 
   const room = data.rooms.find((r) => r.id === 101)!;
@@ -23,43 +23,45 @@ export default function TenantOverviewPage() {
       <DashHeading
         kicker="PORTAL PENGHUNI"
         title={`Halo, ${data.tenant.name.split(" ")[0]}`}
-        copy={`Semoga harimu menyenangkan di ${data.profile.name}.`}
-        state={state}
-        setState={setState}
+        copy={`Ringkasan hunian dan informasi terbaru di ${data.profile.name}.`}
       />
       <DataStateView state={state} label="ringkasan hunian">
         <div className="tenant-overview">
           <section className="dash-panel my-room-hero">
             <div>
-              <span className="kicker">KAMAR SAYA</span>
+              <StatusBadge status="Aktif" />
               <h2>Kamar {room.id}</h2>
               <p>
                 Lantai {room.floor} · {room.facilities.join(" · ")}
               </p>
               <button onClick={() => navigate("/tenant/room")}>
-                Lihat detail kamar <Icon name="chevron" size={15} />
+                Lihat detail kamar &amp; masa sewa <Icon name="chevron" size={15} />
               </button>
             </div>
             <RoomVisual variant={room.variant} />
           </section>
+
           <section className="dash-panel active-bill">
             <div className="panel-title">
               <div>
                 <span className="kicker">TAGIHAN AKTIF</span>
-                <h2>{bill?.period ?? "Tidak ada tagihan aktif"}</h2>
+                <h2>{bill?.period ?? "Semua tagihan lunas"}</h2>
               </div>
               {bill && <StatusBadge status={bill.status as "Belum dibayar" | "Terlambat"} />}
             </div>
-            {bill && (
+            {bill ? (
               <>
                 <strong>{money(bill.amount)}</strong>
                 <p>Jatuh tempo {bill.due}</p>
               </>
+            ) : (
+              <p className="mt-4">Tidak ada tagihan yang perlu dibayar saat ini.</p>
             )}
             <Button variant="cta" className="mt-3" onClick={() => navigate("/tenant/bills")}>
-              Lihat tagihan
+              Lihat riwayat tagihan
             </Button>
           </section>
+
           <section className="dash-panel latest-news">
             <div className="panel-title">
               <div>

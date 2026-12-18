@@ -11,7 +11,7 @@ type DashboardStateContextValue = {
 
 const DashboardStateContext = createContext<DashboardStateContextValue>({
   state: "normal",
-  setState: () => {},
+  setState: () => { },
 });
 
 /** Provides simulated loading/empty/error UI state and resets it on route changes. */
@@ -31,26 +31,6 @@ export function DashboardStateProvider({ children }: { children: ReactNode }) {
 }
 
 export const useDashboardState = () => useContext(DashboardStateContext);
-
-export function DataStatePicker({
-  value,
-  onChange,
-}: {
-  value: DataState;
-  onChange: (state: DataState) => void;
-}) {
-  return (
-    <label className="state-picker">
-      Tampilan data
-      <select value={value} onChange={(e) => onChange(e.target.value as DataState)}>
-        <option value="normal">Data aktif</option>
-        <option value="loading">Memuat</option>
-        <option value="empty">Data kosong</option>
-        <option value="error">Terjadi kesalahan</option>
-      </select>
-    </label>
-  );
-}
 
 /** Renders skeleton, empty, error, or active content based on the current DataState. */
 export default function DataStateView({

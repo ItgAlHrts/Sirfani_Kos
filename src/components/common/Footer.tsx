@@ -29,7 +29,7 @@ export default function Footer() {
               SIRFANI <b>KOS</b>
             </span>
           </div>
-          <p>Hunian nyaman, aman, dan terasa seperti rumah di pusat Yogyakarta.</p>
+          <p>Hunian nyaman, aman, dan terasa seperti rumah di kawasan UNDIP Tembalang, Semarang.</p>
         </div>
         <div>
           <h4>Navigasi</h4>

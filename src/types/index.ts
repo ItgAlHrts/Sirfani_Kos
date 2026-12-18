@@ -82,6 +82,15 @@ export type Complaint = {
   response: string;
 };
 
+export type Review = {
+  id: string;
+  author: string;
+  roleLabel: string;
+  rating: number;
+  comment: string;
+  date: string;
+};
+
 export type PropertyProfile = {
   name: string;
   phone: string;
@@ -105,6 +114,7 @@ export type DemoData = {
   bills: Bill[];
   announcements: Announcement[];
   complaints: Complaint[];
+  reviews: Review[];
   profile: PropertyProfile;
   tenant: TenantProfileData;
 };

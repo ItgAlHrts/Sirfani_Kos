@@ -6,6 +6,7 @@ import type {
   Complaint,
   DemoData,
   PropertyProfile,
+  Review,
   Room,
   RoomStatus,
   Stay,
@@ -150,8 +151,9 @@ const bills: Bill[] = [
 const initialProfile: PropertyProfile = {
   name: "Sirfani Kos",
   phone: "0812 3456 7890",
-  address: "Jl. Kaliurang KM 5, Sleman, Yogyakarta 55281",
-  description: "Hunian nyaman, aman, dan terasa seperti rumah di pusat Yogyakarta.",
+  address: "Jl. Banjarsari Selatan, Tembalang, Semarang 50275",
+  description:
+    "Hunian nyaman, aman, dan terasa seperti rumah di kawasan Tembalang, dekat kampus UNDIP.",
   photo: "/assets/sirfani-kos.png",
   facilities: sharedFacilities,
 };
@@ -220,6 +222,36 @@ const initialComplaints: Complaint[] = [
   },
 ];
 
+const initialReviews: Review[] = [
+  {
+    id: "rev-1",
+    author: "Nadia Putri",
+    roleLabel: "Penghuni Kamar 101 · Mahasiswi UNDIP",
+    rating: 5,
+    comment:
+      "Kamar bersih, WiFi lancar buat nugas, dan jaraknya dekat banget ke kampus UNDIP Tembalang. Pengelolanya juga cepat tanggap.",
+    date: "12 Des 2025",
+  },
+  {
+    id: "rev-2",
+    author: "Bagas Adi",
+    roleLabel: "Penghuni Kamar 106 · Karyawan",
+    rating: 5,
+    comment:
+      "Lingkungan tenang dan aman dengan CCTV aktif. Parkiran motor tertutup serta dapur bersamanya selalu terjaga bersih.",
+    date: "28 Nov 2025",
+  },
+  {
+    id: "rev-3",
+    author: "Salsa Kirana",
+    roleLabel: "Penghuni Kamar 113 · Mahasiswi",
+    rating: 4,
+    comment:
+      "Sirkulasi udara kamar enak dan akses sekitar kos banyak warung makan sama minimarket, sangat praktis untuk sehari-hari.",
+    date: "15 Nov 2025",
+  },
+];
+
 const initialData: DemoData = {
   rooms: rooms.map((r) => ({
     ...r,
@@ -236,6 +268,7 @@ const initialData: DemoData = {
   bills,
   announcements,
   complaints: initialComplaints,
+  reviews: initialReviews,
   profile: initialProfile,
   tenant: initialTenant,
 };
